@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "cheburek",
+  "version": "1.0.0",
+  "name": "cheburek",
+  "description": "HUD: FPS, координаты, направление, время и броня",
+  "environment": "client",
+  "entrypoints": { "client": ["com.cheburek.CheburekClient"] },
+  "depends": {
+    "fabricloader": ">=0.18.2",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
