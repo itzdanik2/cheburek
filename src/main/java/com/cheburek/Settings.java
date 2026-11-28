@@ -17,7 +17,13 @@ public final class Settings {
     public static boolean direction = true;
     public static boolean time = true;
     public static boolean armor = true;
-    public static Theme theme = Theme.ORANGE;
+    public static Theme theme = Theme.TOXIC;
+    public static boolean ping = true;
+    public static boolean keys = true;
+    public static boolean mouse = true;
+    public static boolean effects = true;
+    public static boolean cooldowns = true;
+    public static boolean totems = true;
 
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("cheburek.properties");
 
@@ -36,6 +42,12 @@ public final class Settings {
         direction = read(p, "direction");
         time = read(p, "time");
         armor = read(p, "armor");
+        ping = read(p, "ping");
+        keys = read(p, "keys");
+        mouse = read(p, "mouse");
+        effects = read(p, "effects");
+        cooldowns = read(p, "cooldowns");
+        totems = read(p, "totems");
         for (Theme t : Theme.values()) {
             if (t.name().equals(p.getProperty("theme"))) theme = t;
         }
@@ -50,6 +62,12 @@ public final class Settings {
         p.setProperty("time", String.valueOf(time));
         p.setProperty("armor", String.valueOf(armor));
         p.setProperty("theme", theme.name());
+        p.setProperty("ping", String.valueOf(ping));
+        p.setProperty("keys", String.valueOf(keys));
+        p.setProperty("mouse", String.valueOf(mouse));
+        p.setProperty("effects", String.valueOf(effects));
+        p.setProperty("cooldowns", String.valueOf(cooldowns));
+        p.setProperty("totems", String.valueOf(totems));
         try (OutputStream out = Files.newOutputStream(FILE)) {
             p.store(out, "cheburek");
         } catch (IOException e) {

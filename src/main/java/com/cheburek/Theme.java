@@ -2,6 +2,7 @@ package com.cheburek;
 
 /** Цветовые темы: переход между двумя цветами */
 public enum Theme {
+    TOXIC("Токсик", 0x39FF14, 0xD4FF00),
     ORANGE("Апельсин", 0xFF9A1F, 0xFFE259),
     PURPLE("Фиолет", 0x8A5CFF, 0xFF6BD6),
     OCEAN("Океан", 0x2BC0FF, 0x4DFFB8),
