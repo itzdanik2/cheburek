@@ -24,6 +24,9 @@ public final class Settings {
     public static boolean effects = true;
     public static boolean cooldowns = true;
     public static boolean totems = true;
+    public static boolean speed = true;
+    public static boolean memory = true;
+    public static boolean session = true;
 
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("cheburek.properties");
 
@@ -48,6 +51,9 @@ public final class Settings {
         effects = read(p, "effects");
         cooldowns = read(p, "cooldowns");
         totems = read(p, "totems");
+        speed = read(p, "speed");
+        memory = read(p, "memory");
+        session = read(p, "session");
         for (Theme t : Theme.values()) {
             if (t.name().equals(p.getProperty("theme"))) theme = t;
         }
@@ -68,6 +74,9 @@ public final class Settings {
         p.setProperty("effects", String.valueOf(effects));
         p.setProperty("cooldowns", String.valueOf(cooldowns));
         p.setProperty("totems", String.valueOf(totems));
+        p.setProperty("speed", String.valueOf(speed));
+        p.setProperty("memory", String.valueOf(memory));
+        p.setProperty("session", String.valueOf(session));
         try (OutputStream out = Files.newOutputStream(FILE)) {
             p.store(out, "cheburek");
         } catch (IOException e) {

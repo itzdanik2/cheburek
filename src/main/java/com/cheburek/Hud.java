@@ -26,6 +26,11 @@ public final class Hud {
 
     private static final List<Long> LEFT_CLICKS = new ArrayList<>();
     private static final List<Long> RIGHT_CLICKS = new ArrayList<>();
+    private static final long START = System.currentTimeMillis();
+    private static long speedTime;
+    private static double speedX;
+    private static double speedZ;
+    private static double speed;
     private static boolean leftWasDown;
     private static boolean rightWasDown;
 
@@ -118,6 +123,18 @@ public final class Hud {
             };
             lines.add("Взгляд: " + side);
         }
+        if (Settings.speed) {
+            lines.add(String.format("Скорость: %.1f б/с", measureSpeed(client)));
+        }
+        if (Settings.memory) {
+            Runtime runtime = Runtime.getRuntime();
+            long used = (runtime.totalMemory() - runtime.freeMemory()) / 1048576;
+            lines.add("Память: " + used + " / " + runtime.maxMemory() / 1048576 + " МБ");
+        }
+        if (Settings.session) {
+            long seconds = (System.currentTimeMillis() - START) / 1000;
+            lines.add(String.format("В игре: %d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60));
+        }
         for (String line : lines) {
             panel(context, 4, y, client.textRenderer.getWidth(line) + 12, 14);
             context.drawTextWithShadow(client.textRenderer, line, 10, y + 3, WHITE);
@@ -177,6 +194,21 @@ public final class Hud {
                 y += 16;
             }
         }
+    }
+
+    /** Блоков в секунду по горизонтали, пересчитывается 4 раза в секунду */
+    private static double measureSpeed(MinecraftClient client) {
+        long now = System.currentTimeMillis();
+        if (now - speedTime >= 250) {
+            double dx = client.player.getX() - speedX;
+            double dz = client.player.getZ() - speedZ;
+            // после долгой паузы старая точка уже не годится
+            speed = now - speedTime < 1000 ? Math.sqrt(dx * dx + dz * dz) * 1000 / (now - speedTime) : 0;
+            speedX = client.player.getX();
+            speedZ = client.player.getZ();
+            speedTime = now;
+        }
+        return speed;
     }
 
     /** Кнопки мыши и сколько кликов было за последнюю секунду */

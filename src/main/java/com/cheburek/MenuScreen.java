@@ -8,42 +8,76 @@ import net.minecraft.util.Formatting;
 
 import java.util.function.BooleanSupplier;
 
-/** Меню: включает и выключает элементы HUD */
+/** Меню с разделами слева */
 public class MenuScreen extends Screen {
+    private static final String[] PAGES = {"Экран", "Игрок", "Цвета"};
+    private int page;
+    private int slot;
+
     public MenuScreen() {
         super(Text.literal("cheburek"));
     }
 
     @Override
     protected void init() {
-        int left = width / 2 - 154;
-        int right = width / 2 + 4;
-        int y = height / 2 - 70;
-        addToggle(left, y, "Название", () -> Settings.title, () -> Settings.title = !Settings.title);
-        addToggle(right, y, "FPS", () -> Settings.fps, () -> Settings.fps = !Settings.fps);
-        addToggle(left, y + 24, "Пинг", () -> Settings.ping, () -> Settings.ping = !Settings.ping);
-        addToggle(right, y + 24, "Время", () -> Settings.time, () -> Settings.time = !Settings.time);
-        addToggle(left, y + 48, "Координаты", () -> Settings.coords, () -> Settings.coords = !Settings.coords);
-        addToggle(right, y + 48, "Направление", () -> Settings.direction, () -> Settings.direction = !Settings.direction);
-        addToggle(left, y + 72, "Броня", () -> Settings.armor, () -> Settings.armor = !Settings.armor);
-        addToggle(right, y + 72, "Клавиши", () -> Settings.keys, () -> Settings.keys = !Settings.keys);
-        addToggle(left, y + 96, "Мышь и CPS", () -> Settings.mouse, () -> Settings.mouse = !Settings.mouse);
-        addToggle(right, y + 96, "Эффекты", () -> Settings.effects, () -> Settings.effects = !Settings.effects);
-        addToggle(left, y + 120, "Перезарядка", () -> Settings.cooldowns, () -> Settings.cooldowns = !Settings.cooldowns);
-        addToggle(right, y + 120, "Тотемы", () -> Settings.totems, () -> Settings.totems = !Settings.totems);
-        addDrawableChild(ButtonWidget.builder(themeLabel(), button -> {
-            Settings.theme = Settings.theme.next();
-            button.setMessage(themeLabel());
-        }).dimensions(left, y + 152, 150, 20).build());
+        int left = width / 2 - 160;
+        int top = height / 2 - 110;
+        slot = 0;
+
+        for (int i = 0; i < PAGES.length; i++) {
+            int number = i;
+            Text name = Text.literal(PAGES[i]).formatted(i == page ? Formatting.WHITE : Formatting.GRAY);
+            ButtonWidget tab = ButtonWidget.builder(name, button -> {
+                page = number;
+                clearAndInit();
+            }).dimensions(left + 8, top + 32 + i * 24, 80, 20).build();
+            tab.active = i != page;
+            addDrawableChild(tab);
+        }
         addDrawableChild(ButtonWidget.builder(Text.literal("Готово"), button -> close())
-                .dimensions(right, y + 152, 150, 20).build());
+                .dimensions(left + 8, top + 188, 80, 20).build());
+
+        if (page == 0) {
+            addToggle("Название", () -> Settings.title, () -> Settings.title = !Settings.title);
+            addToggle("FPS", () -> Settings.fps, () -> Settings.fps = !Settings.fps);
+            addToggle("Пинг", () -> Settings.ping, () -> Settings.ping = !Settings.ping);
+            addToggle("Время", () -> Settings.time, () -> Settings.time = !Settings.time);
+            addToggle("Координаты", () -> Settings.coords, () -> Settings.coords = !Settings.coords);
+            addToggle("Направление", () -> Settings.direction, () -> Settings.direction = !Settings.direction);
+            addToggle("Клавиши", () -> Settings.keys, () -> Settings.keys = !Settings.keys);
+            addToggle("Мышь и CPS", () -> Settings.mouse, () -> Settings.mouse = !Settings.mouse);
+            addToggle("Скорость", () -> Settings.speed, () -> Settings.speed = !Settings.speed);
+            addToggle("Память", () -> Settings.memory, () -> Settings.memory = !Settings.memory);
+            addToggle("Время игры", () -> Settings.session, () -> Settings.session = !Settings.session);
+        } else if (page == 1) {
+            addToggle("Броня", () -> Settings.armor, () -> Settings.armor = !Settings.armor);
+            addToggle("Эффекты", () -> Settings.effects, () -> Settings.effects = !Settings.effects);
+            addToggle("Перезарядка", () -> Settings.cooldowns, () -> Settings.cooldowns = !Settings.cooldowns);
+            addToggle("Тотемы", () -> Settings.totems, () -> Settings.totems = !Settings.totems);
+        } else {
+            for (Theme theme : Theme.values()) {
+                Text name = Text.literal((theme == Settings.theme ? "● " : "") + theme.title);
+                addCell(name, button -> {
+                    Settings.theme = theme;
+                    clearAndInit();
+                });
+            }
+        }
     }
 
-    private void addToggle(int x, int y, String name, BooleanSupplier state, Runnable toggle) {
-        addDrawableChild(ButtonWidget.builder(label(name, state), button -> {
+    /** Ставит кнопку в следующую свободную клетку (два столбца) */
+    private void addCell(Text name, ButtonWidget.PressAction action) {
+        int x = width / 2 - 160 + 100 + (slot % 2) * 108;
+        int y = height / 2 - 110 + 32 + (slot / 2) * 22;
+        addDrawableChild(ButtonWidget.builder(name, action).dimensions(x, y, 104, 20).build());
+        slot++;
+    }
+
+    private void addToggle(String name, BooleanSupplier state, Runnable toggle) {
+        addCell(label(name, state), button -> {
             toggle.run();
             button.setMessage(label(name, state));
-        }).dimensions(x, y, 150, 20).build());
+        });
     }
 
     private static Text label(String name, BooleanSupplier state) {
@@ -51,17 +85,15 @@ public class MenuScreen extends Screen {
         return Text.literal((on ? "● " : "○ ") + name).formatted(on ? Formatting.GREEN : Formatting.GRAY);
     }
 
-    private static Text themeLabel() {
-        return Text.literal("Цвет: " + Settings.theme.title);
-    }
-
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         // сначала окно, потом кнопки поверх него
-        int y = height / 2 - 100;
-        Hud.panel(context, width / 2 - 164, y, 328, 212);
-        int x = width / 2 - textRenderer.getWidth("cheburek") / 2;
-        Hud.drawGradient(context, client, "cheburek", x, y + 11);
+        int left = width / 2 - 160;
+        int top = height / 2 - 110;
+        Hud.panel(context, left, top, 320, 218);
+        context.fill(left + 93, top + 8, left + 94, top + 208, Settings.theme.color(0));
+        Hud.drawGradient(context, client, "cheburek", left + 24, top + 12);
+        context.drawTextWithShadow(textRenderer, PAGES[page], left + 100, top + 12, Settings.theme.color(0));
         super.render(context, mouseX, mouseY, delta);
     }
 

@@ -7,7 +7,17 @@ public enum Theme {
     PURPLE("Фиолет", 0x8A5CFF, 0xFF6BD6),
     OCEAN("Океан", 0x2BC0FF, 0x4DFFB8),
     FIRE("Огонь", 0xFF3B3B, 0xFFB02E),
-    ICE("Лёд", 0x9AD8FF, 0xFFFFFF);
+    ICE("Лёд", 0x9AD8FF, 0xFFFFFF),
+    LAVENDER("Лаванда", 0xB45CFF, 0xE4C6FF),
+    NEON("Неон", 0xFF2BD6, 0x2BFFF2),
+    SAKURA("Сакура", 0xFF8FB8, 0xFFE3EE),
+    BLOOD("Рубин", 0xB00020, 0xFF5C6C),
+    GOLD("Золото", 0xFFB300, 0xFFF1A8),
+    EMERALD("Изумруд", 0x00A86B, 0x8CFFCB),
+    SAPPHIRE("Сапфир", 0x2447FF, 0x7FC8FF),
+    SUNSET("Закат", 0xFF5E3A, 0x9B4DFF),
+    MINT("Мята", 0x7DFFD4, 0xE8FFF7),
+    MONO("Монохром", 0x808080, 0xFFFFFF);
 
     public final String title;
     private final int first;
